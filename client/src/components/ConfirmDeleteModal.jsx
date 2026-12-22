@@ -28,7 +28,7 @@ export default function ConfirmDeleteModal({
   const handleConfirm = async () => {
     setApiError(null);
     const result = await onConfirm(task);
-    if (!result.ok) {
+    if (!result.ok && !result.ignored) {
       setApiError(result.error);
     }
   };

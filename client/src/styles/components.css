@@ -1,4 +1,4 @@
-/* Doit — Cute Pastel UI Components */
+/* DOIT — Cute Pastel UI Components */
 
 /* Buttons */
 .btn {
@@ -291,8 +291,8 @@
 }
 
 .task-bubble {
-  width: 38px;
-  height: 38px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   background-color: #ffffff;
   color: var(--charcoal);
@@ -303,20 +303,59 @@
   box-shadow: var(--shadow-xs);
 }
 
-.tone-pink-soft .task-bubble {
-  color: #b4437f;
+.task-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
 }
 
-.tone-blue-soft .task-bubble {
-  color: #3569a6;
+.tone-pink-soft .task-dot {
+  background-color: var(--pink-deep);
 }
 
-.tone-yellow-soft .task-bubble {
-  color: #9c790c;
+.tone-blue-soft .task-dot {
+  background-color: var(--blue-deep);
 }
 
-.tone-sage-soft .task-bubble {
-  color: #547022;
+.tone-yellow-soft .task-dot {
+  background-color: var(--yellow-deep);
+}
+
+.tone-sage-soft .task-dot {
+  background-color: var(--sage-deep);
+}
+
+.task-bubble.completed {
+  background-color: var(--sage);
+  color: var(--sage-ink);
+}
+
+.task-row.is-completed,
+.task-card.is-completed {
+  opacity: 0.72;
+}
+
+.task-row.is-completed .task-name,
+.task-card.is-completed .task-name {
+  text-decoration: line-through;
+  color: var(--ink-secondary);
+}
+
+.calendar-today-btn {
+  align-self: center;
+  padding: 5px 14px;
+  border: none;
+  border-radius: var(--radius-full);
+  background-color: var(--pink-soft);
+  color: var(--pink-ink);
+  font-size: 12px;
+  font-weight: 700;
+  transition: background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.calendar-today-btn:hover {
+  background-color: var(--pink);
+  transform: translateY(-1px);
 }
 
 .task-info {
@@ -884,4 +923,369 @@
     bottom: 16px;
     max-width: none;
   }
+
+  .form-row-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Progress Bar inside Productivity Rate Card */
+.stat-progress-track {
+  width: 100%;
+  height: 9px;
+  border-radius: var(--radius-full);
+  background-color: rgba(255, 255, 255, 0.72);
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.stat-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background-color: var(--charcoal);
+  transition: width 320ms var(--ease-spring);
+}
+
+/* Interactive Task Completion Checkbox */
+.task-check-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(36, 36, 36, 0.28);
+  background-color: #ffffff;
+  color: var(--sage-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.task-check-btn:hover:not(:disabled) {
+  border-color: var(--charcoal);
+  transform: scale(1.08);
+}
+
+.task-check-btn.checked {
+  background-color: var(--sage);
+  border-color: var(--sage-deep);
+  color: var(--sage-ink);
+}
+
+.btn-icon.restore:hover:not(:disabled) {
+  background-color: var(--sage-soft);
+  color: var(--sage-ink);
+}
+
+/* Task Description & Metadata Pills */
+.task-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.task-description {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.task-row.is-completed .task-description,
+.task-card.is-completed .task-description {
+  text-decoration: line-through;
+  opacity: 0.75;
+}
+
+.task-meta-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 3px;
+}
+
+.priority-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.priority-pill.priority-low {
+  background-color: #dce9fa;
+  color: #1f4470;
+}
+
+.priority-pill.priority-medium {
+  background-color: #fff1b8;
+  color: #6b5307;
+}
+
+.priority-pill.priority-high {
+  background-color: #ffd6e2;
+  color: #9e2144;
+}
+
+.due-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 700;
+  background-color: rgba(255, 255, 255, 0.88);
+  color: var(--ink-secondary);
+}
+
+.due-pill.today {
+  background-color: var(--pink);
+  color: var(--pink-ink);
+}
+
+.due-pill.overdue {
+  background-color: var(--danger-bg);
+  color: var(--danger-text);
+}
+
+/* Status & Priority Filter Chips */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.filter-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.filter-chip {
+  height: 32px;
+  padding: 0 13px;
+  border: 1.5px solid var(--border-default);
+  border-radius: var(--radius-full);
+  background-color: var(--bg-surface);
+  color: var(--ink-secondary);
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: background-color var(--transition-fast), color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.filter-chip:hover {
+  border-color: var(--pink-deep);
+  color: var(--charcoal);
+}
+
+.filter-chip.active {
+  background-color: var(--charcoal);
+  border-color: var(--charcoal);
+  color: #ffffff;
+}
+
+/* Calendar Task Dot Indicator */
+.calendar-day {
+  position: relative;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.calendar-dot {
+  position: absolute;
+  bottom: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--charcoal);
+}
+
+/* Modal Form Enhancements */
+.modal-card-wide {
+  max-width: 500px;
+}
+
+.form-optional {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-subtle);
+}
+
+.form-textarea {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-canvas);
+  color: var(--charcoal);
+  font-size: 14px;
+  font-weight: 500;
+  resize: vertical;
+  min-height: 76px;
+  line-height: 1.5;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.form-textarea:focus {
+  outline: none;
+  background-color: #ffffff;
+  border-color: var(--pink-deep);
+  box-shadow: var(--shadow-focus);
+}
+
+.form-row-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.priority-selector {
+  display: flex;
+  gap: 6px;
+}
+
+.priority-option {
+  flex: 1;
+  height: 40px;
+  border: 1.5px solid var(--border-default);
+  border-radius: var(--radius-full);
+  background-color: var(--bg-canvas);
+  color: var(--ink-secondary);
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.priority-option:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.priority-option.priority-low.active {
+  background-color: var(--blue);
+  border-color: var(--blue-deep);
+  color: var(--blue-ink);
+}
+
+.priority-option.priority-medium.active {
+  background-color: var(--yellow);
+  border-color: var(--yellow-deep);
+  color: var(--yellow-ink);
+}
+
+.priority-option.priority-high.active {
+  background-color: var(--pink);
+  border-color: var(--pink-deep);
+  color: var(--pink-ink);
+}
+
+.form-date-input {
+  height: 40px;
+  font-size: 13px;
+}
+
+.quick-date-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.quick-date-chip {
+  padding: 3px 10px;
+  border: none;
+  border-radius: var(--radius-full);
+  background-color: var(--bg-subtle);
+  color: var(--ink-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.quick-date-chip:hover:not(:disabled) {
+  background-color: var(--pink-soft);
+  color: var(--pink-ink);
+}
+
+.quick-date-chip.clear {
+  background-color: var(--danger-bg);
+  color: var(--danger-text);
+}
+
+/* Focus Card Mini Task List */
+.focus-task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 2px;
+}
+
+.focus-task-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 14px;
+  background-color: rgba(255, 255, 255, 0.8);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--charcoal);
+}
+
+.focus-task-item.done {
+  opacity: 0.65;
+  text-decoration: line-through;
+}
+
+.focus-task-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background-color: var(--pink-deep);
+}
+
+.focus-task-dot.done {
+  background-color: var(--sage-deep);
+}
+
+/* Toggle Switch in Settings */
+.toggle-switch {
+  position: relative;
+  width: 44px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  border: none;
+  background-color: var(--border-strong);
+  padding: 3px;
+  transition: background-color var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.toggle-switch.on {
+  background-color: var(--charcoal);
+}
+
+.toggle-thumb {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  transition: transform var(--transition-fast);
+}
+
+.toggle-switch.on .toggle-thumb {
+  transform: translateX(18px);
 }

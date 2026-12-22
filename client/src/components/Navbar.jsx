@@ -1,4 +1,4 @@
-import { Menu, RefreshCw, Search, Settings, Smile, X } from 'lucide-react';
+import { Menu, RefreshCw, Search, Settings, X } from 'lucide-react';
 
 export default function Navbar({
   searchQuery,
@@ -67,9 +67,6 @@ export default function Navbar({
         >
           <Settings size={16} />
         </button>
-        <div className="round-avatar" title="Your Doit space" aria-label="Profile">
-          <Smile size={19} strokeWidth={2.2} />
-        </div>
       </div>
     </header>
   );

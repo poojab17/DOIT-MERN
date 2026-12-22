@@ -43,7 +43,11 @@ function buildCalendarDays(year, month) {
   return cells;
 }
 
-export default function MiniCalendar({ selectedDate, onSelectDate }) {
+export default function MiniCalendar({
+  selectedDate,
+  onSelectDate,
+  dueDateCounts = {},
+}) {
   const today = useMemo(() => new Date(), []);
   const todayKey = `${today.getFullYear()}-${today.getMonth()}-${today.getDate()}`;
 
@@ -66,6 +70,9 @@ export default function MiniCalendar({ selectedDate, onSelectDate }) {
     ? `${selectedDate.getFullYear()}-${selectedDate.getMonth()}-${selectedDate.getDate()}`
     : todayKey;
 
+  const isViewingTodayMonth =
+    cursor.year === today.getFullYear() && cursor.month === today.getMonth();
+
   const goPrev = () => {
     setCursor((prev) =>
       prev.month === 0
@@ -80,6 +87,11 @@ export default function MiniCalendar({ selectedDate, onSelectDate }) {
         ? { year: prev.year + 1, month: 0 }
         : { year: prev.year, month: prev.month + 1 }
     );
+  };
+
+  const jumpToToday = () => {
+    setCursor({ year: today.getFullYear(), month: today.getMonth() });
+    onSelectDate?.(new Date(today.getFullYear(), today.getMonth(), today.getDate()));
   };
 
   return (
@@ -116,6 +128,7 @@ export default function MiniCalendar({ selectedDate, onSelectDate }) {
         {cells.map((cell) => {
           const isToday = !cell.outside && cell.dateKey === todayKey;
           const isSelected = !cell.outside && cell.dateKey === selectedKey && !isToday;
+          const hasTasks = !cell.outside && (dueDateCounts[cell.dateKey] || 0) > 0;
 
           if (cell.outside) {
             return (
@@ -137,12 +150,30 @@ export default function MiniCalendar({ selectedDate, onSelectDate }) {
               }
               aria-current={isToday ? 'date' : undefined}
               aria-pressed={isToday ? selectedKey === todayKey : isSelected}
+              title={
+                hasTasks
+                  ? `${dueDateCounts[cell.dateKey]} ${
+                      dueDateCounts[cell.dateKey] === 1 ? 'task' : 'tasks'
+                    } due`
+                  : undefined
+              }
             >
-              {cell.day}
+              <span>{cell.day}</span>
+              {hasTasks && <span className="calendar-dot" aria-hidden="true" />}
             </button>
           );
         })}
       </div>
+
+      {(!isViewingTodayMonth || selectedKey !== todayKey) && (
+        <button
+          type="button"
+          className="calendar-today-btn"
+          onClick={jumpToToday}
+        >
+          Back to today
+        </button>
+      )}
     </section>
   );
 }

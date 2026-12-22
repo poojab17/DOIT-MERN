@@ -1,23 +1,72 @@
 import { useEffect, useRef, useState } from 'react';
 import { AlertCircle, Loader2, X } from 'lucide-react';
 
-const MAX_TASK_NAME_LENGTH = 200;
+const MAX_TITLE_LENGTH = 200;
+const MAX_DESCRIPTION_LENGTH = 1000;
+
+const PRIORITIES = [
+  { id: 'low', label: 'Low' },
+  { id: 'medium', label: 'Medium' },
+  { id: 'high', label: 'High' },
+];
+
+function toDateInputValue(isoOrDate) {
+  if (!isoOrDate) return '';
+  if (typeof isoOrDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(isoOrDate)) {
+    return isoOrDate;
+  }
+  const d = new Date(isoOrDate);
+  if (Number.isNaN(d.getTime())) return '';
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(d.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function getLocalDateString(offsetDays = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
 
 export default function AddTaskModal({
   isOpen,
+  mode = 'create',
+  initialTask = null,
+  defaultPriority = 'medium',
+  defaultDueDate = '',
   isSubmitting,
   onClose,
   onSubmit,
 }) {
   const [taskName, setTaskName] = useState('');
+  const [description, setDescription] = useState('');
+  const [priority, setPriority] = useState(defaultPriority);
+  const [dueDate, setDueDate] = useState('');
   const [validationError, setValidationError] = useState('');
   const [apiError, setApiError] = useState(null);
   const inputRef = useRef(null);
 
+  const isEdit = mode === 'edit' && Boolean(initialTask);
+
   useEffect(() => {
     if (!isOpen) return;
 
-    setTaskName('');
+    if (isEdit && initialTask) {
+      setTaskName(initialTask.taskName || '');
+      setDescription(initialTask.description || '');
+      setPriority(initialTask.priority || 'medium');
+      setDueDate(toDateInputValue(initialTask.dueDate));
+    } else {
+      setTaskName('');
+      setDescription('');
+      setPriority(defaultPriority || 'medium');
+      setDueDate(defaultDueDate || '');
+    }
+
     setValidationError('');
     setApiError(null);
 
@@ -36,35 +85,27 @@ export default function AddTaskModal({
       window.clearTimeout(focusTimer);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, isSubmitting, onClose]);
+  }, [isOpen, isEdit, initialTask, defaultPriority, defaultDueDate, isSubmitting, onClose]);
 
   if (!isOpen) return null;
 
-  const validate = (value) => {
-    const trimmed = value.trim();
+  const validate = () => {
+    const trimmed = taskName.trim();
     if (!trimmed) {
-      return 'Write down a task name first.';
+      return 'Please enter a task title.';
     }
-    if (trimmed.length > MAX_TASK_NAME_LENGTH) {
-      return `Please keep it under ${MAX_TASK_NAME_LENGTH} characters.`;
+    if (trimmed.length > MAX_TITLE_LENGTH) {
+      return `Please keep the title under ${MAX_TITLE_LENGTH} characters.`;
+    }
+    if (description.trim().length > MAX_DESCRIPTION_LENGTH) {
+      return `Please keep the description under ${MAX_DESCRIPTION_LENGTH} characters.`;
     }
     return '';
   };
 
-  const handleChange = (event) => {
-    const nextValue = event.target.value;
-    setTaskName(nextValue);
-    if (validationError) {
-      setValidationError(validate(nextValue));
-    }
-    if (apiError) {
-      setApiError(null);
-    }
-  };
-
   const handleSubmit = async (event) => {
     event.preventDefault();
-    const error = validate(taskName);
+    const error = validate();
     if (error) {
       setValidationError(error);
       inputRef.current?.focus();
@@ -74,8 +115,15 @@ export default function AddTaskModal({
     setValidationError('');
     setApiError(null);
 
-    const result = await onSubmit(taskName.trim());
-    if (!result.ok) {
+    const payload = {
+      taskName: taskName.trim(),
+      description: description.trim(),
+      priority,
+      dueDate: dueDate || null,
+    };
+
+    const result = await onSubmit(payload);
+    if (!result.ok && !result.ignored) {
       setApiError(result.error);
     }
   };
@@ -92,16 +140,18 @@ export default function AddTaskModal({
       onClick={handleOverlayClick}
       role="dialog"
       aria-modal="true"
-      aria-labelledby="add-task-title"
+      aria-labelledby="task-modal-title"
     >
-      <div className="modal-card">
+      <div className="modal-card modal-card-wide">
         <div className="modal-header">
           <div>
-            <h2 id="add-task-title" className="modal-title">
-              Add a new task ✨
+            <h2 id="task-modal-title" className="modal-title">
+              {isEdit ? 'Edit task ✏️' : 'Add a new task ✨'}
             </h2>
             <p className="modal-subtitle">
-              What would you like to get done today?
+              {isEdit
+                ? 'Update the details and save your changes.'
+                : 'Plan something meaningful and save it to DOIT.'}
             </p>
           </div>
           <button
@@ -126,32 +176,113 @@ export default function AddTaskModal({
 
             <div className="form-group">
               <label htmlFor="task-name-input" className="form-label">
-                Task name
+                Task title
               </label>
               <input
                 ref={inputRef}
                 id="task-name-input"
                 type="text"
                 className={`form-input ${validationError ? 'invalid' : ''}`}
-                placeholder="e.g., Water the plants, read 20 pages..."
+                placeholder="e.g., Finish design notes, buy fresh flowers..."
                 value={taskName}
-                onChange={handleChange}
-                maxLength={MAX_TASK_NAME_LENGTH + 20}
+                onChange={(e) => {
+                  setTaskName(e.target.value);
+                  if (validationError) setValidationError('');
+                  if (apiError) setApiError(null);
+                }}
+                maxLength={MAX_TITLE_LENGTH + 20}
                 disabled={isSubmitting}
                 autoComplete="off"
-                aria-invalid={Boolean(validationError)}
-                aria-describedby={validationError ? 'task-name-error' : 'task-name-hint'}
               />
-              {validationError ? (
-                <p id="task-name-error" className="form-error" role="alert">
+              {validationError && (
+                <p className="form-error" role="alert">
                   <AlertCircle size={13} />
                   {validationError}
                 </p>
-              ) : (
-                <p id="task-name-hint" className="form-hint">
-                  Keep it short, clear, and easy to cheer for.
-                </p>
               )}
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="task-desc-input" className="form-label">
+                Description <span className="form-optional">(optional)</span>
+              </label>
+              <textarea
+                id="task-desc-input"
+                className="form-textarea"
+                rows={3}
+                placeholder="Add helpful notes, steps, or links..."
+                value={description}
+                onChange={(e) => {
+                  setDescription(e.target.value);
+                  if (validationError) setValidationError('');
+                }}
+                maxLength={MAX_DESCRIPTION_LENGTH + 20}
+                disabled={isSubmitting}
+              />
+            </div>
+
+            <div className="form-row-split">
+              <div className="form-group">
+                <span className="form-label">Priority</span>
+                <div className="priority-selector" role="group" aria-label="Task priority">
+                  {PRIORITIES.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`priority-option priority-${item.id} ${
+                        priority === item.id ? 'active' : ''
+                      }`}
+                      onClick={() => setPriority(item.id)}
+                      disabled={isSubmitting}
+                      aria-pressed={priority === item.id}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="task-due-input" className="form-label">
+                  Due date <span className="form-optional">(optional)</span>
+                </label>
+                <input
+                  id="task-due-input"
+                  type="date"
+                  className="form-input form-date-input"
+                  value={dueDate}
+                  onChange={(e) => setDueDate(e.target.value)}
+                  disabled={isSubmitting}
+                />
+                <div className="quick-date-row">
+                  <button
+                    type="button"
+                    className="quick-date-chip"
+                    onClick={() => setDueDate(getLocalDateString(0))}
+                    disabled={isSubmitting}
+                  >
+                    Today
+                  </button>
+                  <button
+                    type="button"
+                    className="quick-date-chip"
+                    onClick={() => setDueDate(getLocalDateString(1))}
+                    disabled={isSubmitting}
+                  >
+                    Tomorrow
+                  </button>
+                  {dueDate && (
+                    <button
+                      type="button"
+                      className="quick-date-chip clear"
+                      onClick={() => setDueDate('')}
+                      disabled={isSubmitting}
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
 
@@ -175,7 +306,7 @@ export default function AddTaskModal({
                   <span>Saving...</span>
                 </>
               ) : (
-                <span>Add Task</span>
+                <span>{isEdit ? 'Save Changes' : 'Save Task'}</span>
               )}
             </button>
           </div>

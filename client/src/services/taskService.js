@@ -1,54 +1,84 @@
 import api from './api.js';
 
 /**
- * Fetch all tasks from MongoDB via GET /getTasks.
+ * Retrieve tasks from the backend with optional filter parameters.
  */
-export async function getTasks() {
-  const response = await api.get('/getTasks');
+export async function getTasks(params = {}) {
+  const response = await api.get('/getTasks', { params });
 
   if (!Array.isArray(response.data)) {
-    throw new Error('Unexpected API response: expected a list of tasks.');
+    throw new Error('Unexpected response received.');
   }
 
+  return response.data;
+}
+
+/**
+ * Retrieve live dashboard statistics calculated from MongoDB.
+ */
+export async function getTaskStats(todayDate) {
+  const params = todayDate ? { today: todayDate } : {};
+  const response = await api.get('/tasks/stats', { params });
   return response.data;
 }
 
 /**
  * Create a new task via POST /addTasks.
- * Backend schema requires numeric `id` and string `taskName`.
  */
-export async function addTask({ id, taskName }) {
-  const numericId = Number(id);
+export async function addTask({ id, taskName, description = '', priority = 'medium', dueDate = null }) {
   const trimmedName = typeof taskName === 'string' ? taskName.trim() : '';
-
-  if (!Number.isFinite(numericId)) {
-    throw new Error('A valid numeric task id is required.');
-  }
-
   if (!trimmedName) {
-    throw new Error('Task name cannot be empty.');
+    throw new Error('Task title cannot be empty.');
   }
 
-  const response = await api.post('/addTasks', {
-    id: numericId,
+  const payload = {
     taskName: trimmedName,
-  });
+    description: typeof description === 'string' ? description.trim() : '',
+    priority,
+    dueDate: dueDate || null,
+  };
 
+  if (Number.isFinite(Number(id))) {
+    payload.id = Math.floor(Number(id));
+  }
+
+  const response = await api.post('/addTasks', payload);
   return response.data;
 }
 
 /**
- * Delete a task via DELETE /deleteTasks/:id using its MongoDB `_id`.
+ * Update task details or completion status via PATCH /tasks/:id.
+ */
+export async function updateTask(mongoId, updates) {
+  if (!mongoId || typeof mongoId !== 'string') {
+    throw new Error('Invalid task identifier.');
+  }
+
+  const response = await api.patch(`/tasks/${encodeURIComponent(mongoId)}`, updates);
+  return response.data;
+}
+
+/**
+ * Toggle task completion status via PATCH /tasks/:id/toggle.
+ */
+export async function toggleTaskCompletion(mongoId) {
+  if (!mongoId || typeof mongoId !== 'string') {
+    throw new Error('Invalid task identifier.');
+  }
+
+  const response = await api.patch(`/tasks/${encodeURIComponent(mongoId)}/toggle`);
+  return response.data;
+}
+
+/**
+ * Delete a task via DELETE /deleteTasks/:id.
  */
 export async function deleteTask(mongoId) {
   if (!mongoId || typeof mongoId !== 'string') {
-    throw new Error('A valid MongoDB _id is required to delete a task.');
+    throw new Error('Invalid task identifier.');
   }
 
-  const response = await api.delete(
-    `/deleteTasks/${encodeURIComponent(mongoId)}`
-  );
-
+  const response = await api.delete(`/deleteTasks/${encodeURIComponent(mongoId)}`);
   return response.data;
 }
 

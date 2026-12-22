@@ -16,7 +16,14 @@ export default function TaskList({
   error,
   searchQuery,
   layout,
+  togglingId,
   deletingId,
+  emptyTitle = 'Your list is fresh and clear!',
+  emptyDescription = 'Add something fun, important, or tiny to kick off a lovely day.',
+  emptyActionLabel = 'Add your first task',
+  showRestore = false,
+  onToggle,
+  onEdit,
   onRetry,
   onRequestDelete,
   onOpenAddModal,
@@ -51,17 +58,19 @@ export default function TaskList({
     return (
       <EmptyState
         icon={Sparkles}
-        title="Your list is fresh and clear!"
-        description="Add something fun, important, or tiny to kick off a lovely day."
+        title={emptyTitle}
+        description={emptyDescription}
         action={
-          <button
-            type="button"
-            className="btn btn-primary btn-sm"
-            onClick={onOpenAddModal}
-          >
-            <Plus size={15} strokeWidth={2.5} />
-            <span>Add your first task</span>
-          </button>
+          onOpenAddModal ? (
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={onOpenAddModal}
+            >
+              <Plus size={15} strokeWidth={2.5} />
+              <span>{emptyActionLabel}</span>
+            </button>
+          ) : null
         }
       />
     );
@@ -71,16 +80,22 @@ export default function TaskList({
     return (
       <EmptyState
         icon={Search}
-        title="Nothing matched your search"
-        description={`We couldn't find any tasks matching "${searchQuery}".`}
+        title="Nothing matched your filters"
+        description={
+          searchQuery.trim()
+            ? `We couldn't find any tasks matching "${searchQuery}".`
+            : 'No tasks match the selected filters right now.'
+        }
         action={
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={onClearSearch}
-          >
-            Clear search
-          </button>
+          onClearSearch ? (
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={onClearSearch}
+            >
+              Clear filters
+            </button>
+          ) : null
         }
       />
     );
@@ -94,7 +109,11 @@ export default function TaskList({
           task={task}
           tone={PASTEL_TONES[index % PASTEL_TONES.length]}
           layout={layout}
+          showRestore={showRestore}
+          onToggle={onToggle}
+          onEdit={onEdit}
           onRequestDelete={onRequestDelete}
+          isToggling={togglingId === task._id}
           isDeleting={deletingId === task._id}
         />
       ))}

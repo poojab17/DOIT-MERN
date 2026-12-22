@@ -8,21 +8,22 @@ import {
   X,
 } from 'lucide-react';
 
-const NAV_ITEMS = [
-  { id: 'dashboard', label: 'Dashboard', icon: Home },
-  { id: 'all', label: 'All Tasks', icon: ListTodo, showCount: true },
-  { id: 'myday', label: 'My Day', icon: Sun },
-  { id: 'completed', label: 'Completed', icon: CheckCircle2 },
-  { id: 'settings', label: 'Settings', icon: Settings },
-];
-
 export default function Sidebar({
   activeView,
   onSelectView,
-  taskCount,
+  pendingCount,
+  dueTodayCount,
+  completedCount,
   isOpen,
   onClose,
 }) {
+  const navItems = [
+    { id: 'dashboard', label: 'Dashboard', icon: Home },
+    { id: 'all', label: 'All Tasks', icon: ListTodo, count: pendingCount },
+    { id: 'myday', label: 'My Day', icon: Sun, count: dueTodayCount },
+    { id: 'completed', label: 'Completed', icon: CheckCircle2, count: completedCount },
+  ];
+
   const handleSelect = (id) => {
     onSelectView(id);
     onClose();
@@ -45,7 +46,7 @@ export default function Sidebar({
               <Check size={20} strokeWidth={3} />
             </div>
             <div className="brand-text">
-              <span className="brand-name">Doit</span>
+              <span className="brand-name">DOIT</span>
               <span className="brand-tagline">Plan happy days</span>
             </div>
           </div>
@@ -61,7 +62,7 @@ export default function Sidebar({
 
         <nav className="sidebar-nav">
           <div className="sidebar-section-label">Menu</div>
-          {NAV_ITEMS.slice(0, 4).map((item) => {
+          {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeView === item.id;
             return (
@@ -74,30 +75,23 @@ export default function Sidebar({
               >
                 <Icon size={18} strokeWidth={isActive ? 2.4 : 2} />
                 <span className="nav-item-label">{item.label}</span>
-                {item.showCount && taskCount !== null && (
-                  <span className="nav-badge tabular-nums">{taskCount}</span>
+                {typeof item.count === 'number' && item.count > 0 && (
+                  <span className="nav-badge tabular-nums">{item.count}</span>
                 )}
               </button>
             );
           })}
 
           <div className="sidebar-section-label">Preferences</div>
-          {NAV_ITEMS.slice(4).map((item) => {
-            const Icon = item.icon;
-            const isActive = activeView === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                className={`nav-item ${isActive ? 'active' : ''}`}
-                onClick={() => handleSelect(item.id)}
-                aria-current={isActive ? 'page' : undefined}
-              >
-                <Icon size={18} strokeWidth={isActive ? 2.4 : 2} />
-                <span className="nav-item-label">{item.label}</span>
-              </button>
-            );
-          })}
+          <button
+            type="button"
+            className={`nav-item ${activeView === 'settings' ? 'active' : ''}`}
+            onClick={() => handleSelect('settings')}
+            aria-current={activeView === 'settings' ? 'page' : undefined}
+          >
+            <Settings size={18} strokeWidth={activeView === 'settings' ? 2.4 : 2} />
+            <span className="nav-item-label">Settings</span>
+          </button>
         </nav>
 
         <div className="sidebar-footer">
