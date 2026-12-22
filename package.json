@@ -7,8 +7,9 @@
   "type": "commonjs",
   "main": "server.js",
   "scripts": {
-    "server": "nodemon server.js"
-  },
+  "start": "node server.js",
+  "server": "nodemon server.js"
+},
   "dependencies": {
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
