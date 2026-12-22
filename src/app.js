@@ -1,3 +1,5 @@
+
+
 const express = require('express');
 const myRouter = express.Router();
 const Task = require('/Users/poojasribhogavalli/Documents/taskmanager_api/models/tasks.js');
@@ -5,6 +7,16 @@ const myTask = [{
     "id" : 0,
     "name" : "task1"
 }];
+
+const cors = require("cors");   // or: import cors from "cors";
+
+const app = express();
+
+app.use(cors({ origin: "http://localhost:5173" }));
+app.use(express.json());
+
+// routes go below
+app.get("/getTasks", /* ... */);
 
 myRouter.get('/getTasks', async (req, res)=>{
     

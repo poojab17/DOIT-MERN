@@ -1,0 +1,157 @@
+/* Doit — Soft Pastel, Warm & Rounded Design Tokens */
+
+:root {
+  /* Core Surfaces */
+  --bg-outer: #f4f1ea;
+  --bg-canvas: #faf9f5;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f3f0e8;
+  --bg-hover: #ebe6dc;
+
+  /* Dark Charcoal Sidebar & Accents */
+  --charcoal: #242424;
+  --charcoal-soft: #313131;
+  --charcoal-muted: #404040;
+  --sidebar-text: #bdbdb8;
+  --sidebar-text-bright: #ffffff;
+
+  /* Requested Pastel Palette */
+  --pink: #f6b8d8;
+  --pink-deep: #ec9ac4;
+  --pink-soft: #fdf0f7;
+  --pink-ink: #4f2038;
+
+  --yellow: #ffe68a;
+  --yellow-deep: #f5d35d;
+  --yellow-soft: #fff9e0;
+  --yellow-ink: #4d3e08;
+
+  --sage: #c2d49a;
+  --sage-deep: #acc27c;
+  --sage-soft: #f2f7e8;
+  --sage-ink: #2c3a14;
+
+  --blue: #b9d4f5;
+  --blue-deep: #9cbde8;
+  --blue-soft: #edf4fd;
+  --blue-ink: #1b3150;
+
+  /* Text Hierarchy */
+  --ink-primary: #242424;
+  --ink-secondary: #5a5650;
+  --ink-muted: #858077;
+  --ink-subtle: #a8a298;
+
+  /* Borders */
+  --border-default: #eae5dc;
+  --border-subtle: #f0ece3;
+  --border-strong: #d8d1c5;
+
+  /* Friendly Semantic Colors */
+  --danger-bg: #ffe9ee;
+  --danger-border: #f9cbd6;
+  --danger-text: #b4234a;
+  --danger-solid: #e05375;
+  --danger-solid-hover: #c93f61;
+
+  --success-bg: #eef5df;
+  --success-text: #385116;
+
+  /* Typography */
+  --font-display: 'Fredoka', 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Layout */
+  --sidebar-width: 242px;
+  --rail-width: 306px;
+
+  /* Radii */
+  --radius-sm: 14px;
+  --radius-md: 20px;
+  --radius-lg: 26px;
+  --radius-xl: 32px;
+  --radius-full: 9999px;
+
+  /* Soft Shadows */
+  --shadow-xs: 0 3px 10px rgba(36, 36, 36, 0.04);
+  --shadow-sm: 0 10px 28px rgba(36, 36, 36, 0.06);
+  --shadow-md: 0 22px 50px rgba(36, 36, 36, 0.14);
+  --shadow-focus: 0 0 0 3px rgba(246, 184, 216, 0.55);
+
+  /* Motion */
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 170ms var(--ease-spring);
+  --transition-base: 260ms var(--ease-spring);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-outer);
+  color: var(--ink-primary);
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-family: var(--font-display);
+}
+
+p {
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -7,6 +7,18 @@ require('dotenv').config();
 const express = require('express');
 const app = express();
 
+const cors = require("cors");   // or: import cors from "cors";
+
+
+
+app.use(cors({ origin: "http://localhost:5173" }));
+app.use(express.json());
+
+// routes go below
+app.get("/getTasks", /* ... */);
+
+
+
 const router = require('./src/app.js');
 const { default: mongoose } = require('mongoose');
 
