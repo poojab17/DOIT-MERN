@@ -2,6 +2,7 @@
 //tak get
 //task delete
 //task edit
+require('dotenv').config();
 
 const express = require('express');
 const app = express();
@@ -9,9 +10,13 @@ const app = express();
 const router = require('./src/app.js');
 const { default: mongoose } = require('mongoose');
 
+const user = encodeURIComponent(process.env.MONGO_USER);
+const pass = encodeURIComponent(process.env.MONGO_PASS);
+const cluster = process.env.MONGO_CLUSTER;
+
 async function connectDB(){
     try{
-        const connect = await mongoose.connect("mongodb+srv://poojasreebhogavalli_db_user:mCLs4a9JPgwDJi1H@cluster0.zc9qs8w.mongodb.net/");
+        const connect = await mongoose.connect(`mongodb+srv://${user}:${pass}@${cluster}/`);
 
         if(connect){
             console.log("Database connected");
