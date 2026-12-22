@@ -41,15 +41,4 @@ myRouter.delete("/deleteTasks/:id", async (req, res) =>{
     }
 });
 
-
-
-
-myRouter.put("/editTasks/:id", (req, res) =>{
-    const Id = req.params.id;
-    const index = myTask.findIndex(task => task.id === Id);
-    myTask[index] = req.body;
-    
-    console.log(myTask);
-})
-
 module.exports = myRouter;
